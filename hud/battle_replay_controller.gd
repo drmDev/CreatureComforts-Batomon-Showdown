@@ -38,8 +38,9 @@ const MUSIC_MIN_SECONDS := 15.0
 const SFX_PLAYER_PREFIX := "CreatureComfortsSound_"
 const CLOSE_WIDTH := 96.0
 const CLOSE_HEIGHT := 28.0
-const CLOSE_MARGIN := 12.0
-const CLOSE_TOP_RATIO := 0.10
+const CLOSE_MARGIN := 48 # right gap only
+const CLOSE_TOP_MARGIN := 6 # top gap
+const CLOSE_TOP_RATIO := 0.00 # keep 0 unless you want to scale with height
 const CLOSE_FONT_SIZE := 14
 
 signal finished
@@ -353,15 +354,13 @@ func _build_layer() -> void:
 	NodeUtils.connect_viewport_resize(self, _position_close_button)
 
 
-## Keep the close button 10% of the viewport height down from the top, plus the
-## usual 12 px margin, and re-apply it when the window is resized.
 func _position_close_button() -> void:
 	if _close_button == null or not is_instance_valid(_close_button):
 		return
 	var viewport := get_viewport()
 	if viewport == null:
 		return
-	var top := roundf(viewport.get_visible_rect().size.y * CLOSE_TOP_RATIO) + CLOSE_MARGIN
+	var top := roundf(viewport.get_visible_rect().size.y * CLOSE_TOP_RATIO) + CLOSE_TOP_MARGIN
 	_close_button.offset_top = top
 	_close_button.offset_bottom = top + CLOSE_HEIGHT
 
