@@ -360,9 +360,15 @@ func _position_close_button() -> void:
 	var viewport := get_viewport()
 	if viewport == null:
 		return
-	var top := roundf(viewport.get_visible_rect().size.y * CLOSE_TOP_RATIO) + CLOSE_TOP_MARGIN
+	var top := close_top_offset(viewport.get_visible_rect().size.y)
 	_close_button.offset_top = top
 	_close_button.offset_bottom = top + CLOSE_HEIGHT
+
+
+## Top offset for a viewport of the given height. Pure so it can be unit-tested
+## without a live viewport.
+static func close_top_offset(viewport_height: float) -> float:
+	return roundf(viewport_height * CLOSE_TOP_RATIO) + CLOSE_TOP_MARGIN
 
 
 func _save_camera() -> void:

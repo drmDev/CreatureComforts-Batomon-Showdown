@@ -1,6 +1,6 @@
 extends "test_runner.gd"
-## Unit tests for the unified Trinkets panel: tab selection, activity dots, and
-## the single panel setting.
+## Unit tests for the unified Trinkets panel: tab selection, activity dots,
+## auto-expand on shop entry, and the single panel setting.
 
 const TrinketsPanel = preload("../hud/trinkets_panel.gd")
 const ModConfig = preload("../core/mod_config.gd")
@@ -135,10 +135,98 @@ func test_disabled_panel_stays_hidden_but_keeps_content() -> void:
 	panel.free()
 
 
-func test_panel_hides_when_all_tabs_are_empty() -> void:
+func test_panel_stays_visible_when_all_tabs_are_empty() -> void:
 	var panel = TrinketsPanel.new()
 	panel.alerts_view.show_reminders([_reminder("Treasure Map")])
 	assert_true(panel.visible)
 	panel.alerts_view.hide_panel()
+	assert_true(panel.visible, "an empty panel stays available, collapsed")
+	panel.free()
+
+
+func test_refresh_for_shop_shows_empty_panel() -> void:
+	var panel = TrinketsPanel.new()
+	panel.hide_panel()
+	panel.refresh_for_shop()
+	assert_true(panel.visible, "the shop poll re-shows the panel even with no content")
+	panel.free()
+
+
+func test_expand_alerts_if_present_expands_collapsed_panel_on_alerts() -> void:
+	var panel = TrinketsPanel.new()
+	panel.set_minimized(true, false)
+	panel.select_tab(TrinketsPanel.TAB_BONUSES)
+	panel.alerts_view.show_reminders([_reminder("Treasure Map")])
+	panel.expand_alerts_if_present()
+	assert_eq(panel.selected_tab(), TrinketsPanel.TAB_ALERTS)
+	assert_false(panel.minimized)
+	panel.free()
+
+
+func test_expand_alerts_if_present_expands_when_already_on_alerts() -> void:
+	var panel = TrinketsPanel.new()
+	panel.set_minimized(true, false)
+	panel.alerts_view.show_reminders([_reminder("Treasure Map")])
+	panel.expand_alerts_if_present()
+	assert_eq(panel.selected_tab(), TrinketsPanel.TAB_ALERTS)
+	assert_false(panel.minimized)
+	panel.free()
+
+
+func test_expand_alerts_if_present_ignores_empty_alerts() -> void:
+	var panel = TrinketsPanel.new()
+	panel.set_minimized(true, false)
+	panel.select_tab(TrinketsPanel.TAB_BONUSES)
+	panel.expand_alerts_if_present()
+	assert_eq(panel.selected_tab(), TrinketsPanel.TAB_BONUSES)
+	assert_true(panel.minimized)
+	panel.free()
+
+
+func test_expand_alerts_if_present_leaves_expanded_panel_alone() -> void:
+	var panel = TrinketsPanel.new()
+	panel.select_tab(TrinketsPanel.TAB_BONUSES)
+	panel.alerts_view.show_reminders([_reminder("Treasure Map")])
+	panel.expand_alerts_if_present()
+	assert_eq(panel.selected_tab(), TrinketsPanel.TAB_BONUSES, "an already-expanded panel keeps its tab")
+	assert_false(panel.minimized)
+	panel.free()
+
+
+func test_expand_alerts_if_present_respects_disabled() -> void:
+	var panel = TrinketsPanel.new()
+	panel.set_minimized(true, false)
+	panel.alerts_view.show_reminders([_reminder("Treasure Map")])
+	panel.set_enabled(false)
+	panel.expand_alerts_if_present()
+	assert_true(panel.minimized)
 	assert_false(panel.visible)
+	panel.free()
+
+
+func test_expand_alerts_if_present_does_not_persist_tab() -> void:
+	_remove_store()
+	var config = ModConfig.new()
+	config.use_store(TEST_PANEL_STORE)
+	var panel = TrinketsPanel.new()
+	panel.setup(config)
+	panel.select_tab(TrinketsPanel.TAB_BONUSES)
+	panel.set_minimized(true, false)
+	panel.alerts_view.show_reminders([_reminder("Treasure Map")])
+	panel.expand_alerts_if_present()
+	assert_eq(panel.selected_tab(), TrinketsPanel.TAB_ALERTS)
+	assert_eq(config.trinkets_tab(), TrinketsPanel.TAB_BONUSES, "auto-open does not overwrite the saved tab")
+	panel.free()
+	_remove_store()
+
+
+func test_refresh_for_shop_does_not_expand_or_change_tab() -> void:
+	var panel = TrinketsPanel.new()
+	panel.set_minimized(true, false)
+	panel.select_tab(TrinketsPanel.TAB_BONUSES)
+	panel.alerts_view.show_reminders([_reminder("Treasure Map")])
+	panel.refresh_for_shop()
+	assert_true(panel.minimized, "the shop poll must not expand the panel")
+	assert_eq(panel.selected_tab(), TrinketsPanel.TAB_BONUSES, "the shop poll must not change the tab")
+	assert_true(panel.visible)
 	panel.free()

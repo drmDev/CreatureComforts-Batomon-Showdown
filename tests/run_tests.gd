@@ -15,6 +15,7 @@ var _test_scripts := {
 	"economical_trinkets": preload("test_economical_trinkets.gd"),
 	"battle_monitor": preload("test_battle_monitor.gd"),
 	"battle_replay_store": preload("test_battle_replay_store.gd"),
+	"battle_replay_controller": preload("test_battle_replay_controller.gd"),
 	"battle_background": preload("test_battle_background.gd"),
 	"combat_stats": preload("test_combat_stats.gd"),
 	"species_icons": preload("test_species_icons.gd"),
