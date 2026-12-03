@@ -184,16 +184,25 @@ func set_enabled(on: bool) -> void:
 	refresh_for_shop()
 
 
-## Re-evaluate visibility from the current tab content. Called on each shop poll
-## because the defensive phase hide is not undone by unchanged content.
 func refresh_for_shop() -> void:
 	if not _feature_enabled:
 		visible = false
 		return
 	_sync_indicators()
-	visible = _any_content()
-	if visible:
-		_apply_size()
+	visible = true
+	_apply_size()
+
+## On returning to the shop: when the Alerts tab has any reminders and the panel
+## is collapsed, expand it on the Alerts tab so the player can act on them.
+func expand_alerts_if_present() -> void:
+	if not _feature_enabled or not alerts_view.has_content():
+		return
+	if not minimized:
+		return
+	_tab = TAB_ALERTS
+	_scroll = 0.0
+	_sync_indicators()
+	set_minimized(false)
 
 
 ## Hide without dropping content: the gains must survive results/event screens.
@@ -215,7 +224,7 @@ func _view_for(tab: String):
 
 func _on_view_layout_changed() -> void:
 	_sync_indicators()
-	visible = _feature_enabled and _any_content()
+	visible = _feature_enabled
 	_apply_size()
 
 

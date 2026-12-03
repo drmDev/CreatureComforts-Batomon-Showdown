@@ -129,6 +129,9 @@ func handle(state, phase_changed: bool) -> bool:
 	# Content changes already re-show the panel; this also undoes the defensive
 	# phase hide when the content itself did not change.
 	_ui.trinkets_panel.refresh_for_shop()
+	if phase_changed:
+		_ui.trinkets_panel.expand_alerts_if_present()
+
 	var held_trinkets = run.get("trinket_ids") if NodeUtils.has_property(run, "trinket_ids") else []
 	var view = state.get("view") if NodeUtils.has_property(state, "view") else null
 	_ui.update_rank_odds(view, int(run.get("shop_rank")) if NodeUtils.has_property(run, "shop_rank") else 1, held_trinkets if held_trinkets != null else [])
