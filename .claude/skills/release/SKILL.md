@@ -21,3 +21,12 @@ Automates the release with `dev/release.ps1` (local, gitignored). Do not publish
 5. Report the result: release URL on success; on exit 1 say what failed and do not retry blindly; on validation exit 2 (GitHub did not answer) suggest re-running `.\dev\validate_release.ps1 -Version <ver>` later.
 
 If `gh` is not logged in, tell the user to run `gh auth login` (interactive). Never delete a published release or tag without asking. Nexus Mods upload and the Discord announcement are manual; offer the changelog text for pasting.
+
+## Final report
+
+End with the script's Summary as small bullets (what was checked, tagged, published, validation result, release URL) and the changelog in a code block ready to paste into Discord:
+
+```
+**Creature Comforts <version>**
+- <approved changelog bullets>
+```
