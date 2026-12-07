@@ -116,6 +116,7 @@ func handle(state, phase_changed: bool) -> bool:
 		_advice.on_trainer_changed()
 		_battle.on_run_changed()  # Clear run-scoped state (gains panel, tracking)
 		_trinket_reminders.on_trainer_changed()
+		_ui.trinkets_panel.reset_alert_baseline()
 		_positional_trinkets.on_trainer_changed()
 		_ratacomb.clear()
 
@@ -131,6 +132,8 @@ func handle(state, phase_changed: bool) -> bool:
 	_ui.trinkets_panel.refresh_for_shop()
 	if phase_changed:
 		_ui.trinkets_panel.expand_alerts_if_present()
+	# After the expand check, so buying a trinket mid-shop is not news next visit.
+	_ui.trinkets_panel.acknowledge_alerts()
 
 	var held_trinkets = run.get("trinket_ids") if NodeUtils.has_property(run, "trinket_ids") else []
 	var view = state.get("view") if NodeUtils.has_property(state, "view") else null

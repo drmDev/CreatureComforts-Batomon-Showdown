@@ -230,3 +230,47 @@ func test_refresh_for_shop_does_not_expand_or_change_tab() -> void:
 	assert_eq(panel.selected_tab(), TrinketsPanel.TAB_BONUSES, "the shop poll must not change the tab")
 	assert_true(panel.visible)
 	panel.free()
+
+
+func test_expand_skips_alerts_already_acknowledged() -> void:
+	var panel = TrinketsPanel.new()
+	panel.set_minimized(true, false)
+	panel.alerts_view.show_reminders([_gain("treasure_map", "Treasure Map")])
+	panel.acknowledge_alerts()
+	panel.expand_alerts_if_present()
+	assert_true(panel.minimized, "seen alerts do not re-expand the panel")
+	panel.free()
+
+
+func test_expand_on_alert_gained_after_acknowledge() -> void:
+	var panel = TrinketsPanel.new()
+	panel.set_minimized(true, false)
+	panel.alerts_view.show_reminders([_gain("treasure_map", "Treasure Map")])
+	panel.acknowledge_alerts()
+	panel.alerts_view.show_reminders([_gain("treasure_map", "Treasure Map"), _gain("upgrade_disc", "Upgrade Disc")])
+	panel.expand_alerts_if_present()
+	assert_false(panel.minimized, "a newly gained alert expands the panel")
+	panel.free()
+
+
+func test_expand_ignores_passive_trinkets() -> void:
+	var panel = TrinketsPanel.new()
+	panel.set_minimized(true, false)
+	panel.alerts_view.show_reminders([_gain("power_band", "Power Band"), _gain("candy_jar", "Candy Jar")])
+	panel.expand_alerts_if_present()
+	assert_true(panel.minimized, "Power Band and Candy Jar never expand the panel")
+	panel.alerts_view.show_reminders([_gain("power_band", "Power Band"), _gain("treasure_map", "Treasure Map")])
+	panel.expand_alerts_if_present()
+	assert_false(panel.minimized, "a non-passive alert alongside them still does")
+	panel.free()
+
+
+func test_reset_alert_baseline_makes_held_alerts_news_again() -> void:
+	var panel = TrinketsPanel.new()
+	panel.set_minimized(true, false)
+	panel.alerts_view.show_reminders([_gain("treasure_map", "Treasure Map")])
+	panel.acknowledge_alerts()
+	panel.reset_alert_baseline()
+	panel.expand_alerts_if_present()
+	assert_false(panel.minimized)
+	panel.free()

@@ -14,6 +14,7 @@ const TrinketRemindersPanel = preload("trinket_reminders_panel.gd")
 const TrinketPanel = preload("trinket_panel.gd")
 const PositionalTrinketsPanel = preload("positional_trinkets_panel.gd")
 const TrackedDot = preload("tracked_dot.gd")
+const TrackedTrinkets = preload("../core/tracked_trinkets.gd")
 
 const TAB_ALERTS := "alerts"
 const TAB_GAINED := "gained"
@@ -58,6 +59,8 @@ var _tab := TAB_ALERTS
 ## Activity dot state per tab. Bonuses never flags, so it has no entry.
 var _dots := {TAB_ALERTS: false, TAB_GAINED: false}
 var _scroll := 0.0
+## Alert counts the player has already seen (id -> count); see acknowledge_alerts().
+var _alert_baseline := {}
 var _config = null
 var _feature_enabled := true
 var _gained_flagged := false
@@ -199,10 +202,25 @@ func expand_alerts_if_present() -> void:
 		return
 	if not minimized:
 		return
+	# Only news expands the panel: a non-passive alert gained since the baseline.
+	if not TrackedTrinkets.has_new_attention(alerts_view.entries(), _alert_baseline):
+		return
 	_tab = TAB_ALERTS
 	_scroll = 0.0
 	_sync_indicators()
 	set_minimized(false)
+
+
+## Record the current alert counts as already seen. Called on every shop poll
+## after the expand check, so only trinkets gained afterwards (in combat, or
+## from a run change) count as news on the next shop entry.
+func acknowledge_alerts() -> void:
+	_alert_baseline = TrackedTrinkets.count_map(alerts_view.entries())
+
+
+## Forget what was seen (new run or trainer): everything held is news again.
+func reset_alert_baseline() -> void:
+	_alert_baseline = {}
 
 
 ## Hide without dropping content: the gains must survive results/event screens.

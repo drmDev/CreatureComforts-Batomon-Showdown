@@ -40,6 +40,11 @@ func show_reminders(entries: Array) -> void:
 	queue_redraw()
 
 
+## The entries currently shown (read-only use).
+func entries() -> Array:
+	return _entries
+
+
 func hide_panel() -> void:
 	if _entries.is_empty():
 		return

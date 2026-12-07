@@ -1,6 +1,6 @@
 extends Node
 ## Creature Comforts - QOL
-const VERSION := "7.2"
+const VERSION := "7.3"
 
 const LogFormatterScript = preload("core/log_formatter.gd")
 const UiSound = preload("core/ui_sound.gd")

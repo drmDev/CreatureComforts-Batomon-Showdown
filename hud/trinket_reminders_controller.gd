@@ -47,7 +47,7 @@ func update(run, gate) -> void:
 	# First appearance, or first after the list was cleared: chime once. The panel stays
 	# collapsed; the player expands it manually. The chime follows the panel setting so
 	# a hidden panel never announces itself.
-	if not _alerted:
+	if not _alerted and TrackedTrinkets.has_attention_entry(entries):  # Passive-only lists stay silent
 		_alerted = true
 		if _context.feature_enabled(ModConfig.KEY_TRINKETS_PANEL):
 			_context.chimes.queue_trinket()

@@ -20,6 +20,44 @@ const TRACKED_DESCRIPTIONS := {
 }
 
 
+## Always-on trinkets: they stay listed on the Alerts tab but never expand the
+## panel or play the chime on their own, since holding them is not news.
+const PASSIVE_IDS := ["power_band", "candy_jar"]
+
+
+static func is_passive(id: String) -> bool:
+	return PASSIVE_IDS.has(id)
+
+
+## True when any entry is not passive.
+static func has_attention_entry(entries: Array) -> bool:
+	for entry in entries:
+		if not is_passive(str(entry.get("id", ""))):
+			return true
+	return false
+
+
+## Held count per entry id, the baseline for has_new_attention().
+static func count_map(entries: Array) -> Dictionary:
+	var counts := {}
+	for entry in entries:
+		var key := str(entry.get("id", ""))
+		counts[key] = int(counts.get(key, 0)) + int(entry.get("count", 1))
+	return counts
+
+
+## True when a non-passive entry has a higher count than `baseline` (an id map
+## from count_map()); a missing baseline id counts as zero.
+static func has_new_attention(entries: Array, baseline: Dictionary) -> bool:
+	var current := count_map(entries)
+	for key in current:
+		if is_passive(str(key)):
+			continue
+		if int(current[key]) > int(baseline.get(key, 0)):
+			return true
+	return false
+
+
 ## Build panel entries for the tracked ids present in `held_ids`.
 ## `name_resolver` is called with each trinket id (e.g. formatter.format_trinket_name).
 ## Entries follow TRACKED_DESCRIPTIONS order and omit zero counts.
